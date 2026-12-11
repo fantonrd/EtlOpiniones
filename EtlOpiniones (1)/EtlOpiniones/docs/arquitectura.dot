@@ -1,0 +1,46 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.45; ranksep=0.9; compound=true;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, margin="0.18,0.10"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_src { label="Fuentes de datos"; style="rounded,dashed"; color="#888888"; fontname="Helvetica-Bold";
+    csv [label="Archivos CSV\n(encuestas internas)", fillcolor="#FFF2CC"];
+    db  [label="BD relacional\n(SQL Server - reseñas)", fillcolor="#FFF2CC"];
+    api [label="API REST\n(comentarios)", fillcolor="#FFF2CC"];
+  }
+
+  subgraph cluster_sec { label="Seguridad"; style="rounded,dashed"; color="#888888"; fontname="Helvetica-Bold";
+    sec [label="user-secrets / variables de entorno\n(connection strings, API key)", fillcolor="#F8CECC"];
+  }
+
+  subgraph cluster_worker { label="Etl.Worker  (.NET 8 Worker Service)"; style="rounded,filled"; fillcolor="#F5F8FC"; color="#6C8EBF"; fontname="Helvetica-Bold";
+    worker [label="Worker\n(BackgroundService +\nPeriodicTimer)", fillcolor="#DAE8FC"];
+    subgraph cluster_app { label="Etl.Application"; style="rounded"; color="#82B366";
+      orch [label="ExtractionOrchestrator\n(Parallel.ForEachAsync)", fillcolor="#D5E8D4"];
+      iext [label="IExtractor", fillcolor="#D5E8D4"];
+      istg [label="IStagingWriter", fillcolor="#D5E8D4"];
+    }
+    subgraph cluster_inf { label="Etl.Infrastructure"; style="rounded"; color="#D79B00";
+      cx [label="CsvExtractor\n(CsvHelper)", fillcolor="#FFE6CC"];
+      dx [label="DatabaseExtractor\n(ADO.NET)", fillcolor="#FFE6CC"];
+      ax [label="ApiExtractor\n(IHttpClientFactory\n+ Resilience)", fillcolor="#FFE6CC"];
+      sw [label="JsonLinesStagingWriter", fillcolor="#FFE6CC"];
+    }
+    dom [label="Etl.Domain\nRawRecord", fillcolor="#E1D5E7"];
+    log [label="Serilog / ILogger\n(consola + archivo)", fillcolor="#E1D5E7"];
+  }
+
+  stg [label="Staging\n(archivos .jsonl)", shape=cylinder, fillcolor="#FFF2CC"];
+  tl  [label="T + L (siguiente actividad)\nTransformación y DataLoader", fillcolor="#EEEEEE", style="rounded,filled,dashed"];
+  dw  [label="BD analítica\n(Data Warehouse)", shape=cylinder, fillcolor="#DAE8FC"];
+  bi  [label="Dashboard / BI\n(Power BI, Metabase, etc.)", fillcolor="#D5E8D4"];
+
+  worker -> orch; orch -> iext [label="usa"]; orch -> istg [label="usa"];
+  cx -> iext [style=dashed, arrowhead=empty, label="implementa"]; dx -> iext [style=dashed, arrowhead=empty]; ax -> iext [style=dashed, arrowhead=empty];
+  sw -> istg [style=dashed, arrowhead=empty];
+  csv -> cx; db -> dx; api -> ax;
+  sec -> dx [style=dotted, label="credenciales"]; sec -> ax [style=dotted];
+  sw -> stg [label="escribe"];
+  stg -> tl -> dw -> bi;
+  orch -> log [style=dotted, arrowhead=none];
+}

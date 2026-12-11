@@ -1,0 +1,8 @@
+id_encuesta,cliente,comentario,puntuacion,fecha
+S-001,Ana Pérez,"Excelente atención, resolvieron mi problema rápido",5,2026-02-03
+S-002,Luis Gómez,"El tiempo de espera fue demasiado largo",2,2026-02-04
+S-003,María Rosario,"Buen producto pero el empaque llegó dañado",3,2026-02-05
+S-004,Carlos Díaz,,4,2026-02-06
+S-005,Laura Núñez,"Muy satisfecha con el servicio, lo recomiendo",5,2026-02-07
+S-006,Pedro Santana,"No volvería a comprar, mala experiencia",1,2026-02-08
+S-007,Rosa Medina,"Atención regular, podría mejorar",3,fecha-invalida

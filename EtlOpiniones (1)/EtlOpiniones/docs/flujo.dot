@@ -1,0 +1,25 @@
+digraph F {
+  rankdir=TB; fontname="Helvetica"; nodesep=0.4; ranksep=0.4;
+  node [fontname="Helvetica", fontsize=11, style="rounded,filled", shape=box, fillcolor="#DAE8FC", margin="0.15,0.08"];
+  edge [fontname="Helvetica", fontsize=9];
+  start [label="Inicio del Worker", shape=oval, fillcolor="#D5E8D4"];
+  cfg [label="Cargar configuración\n(appsettings, secrets, env vars)"];
+  tick [label="PeriodicTimer\n¿toca ejecutar ciclo?", shape=diamond, fillcolor="#FFF2CC"];
+  scope [label="Crear scope y resolver\nExtractionOrchestrator"];
+  filt [label="Filtrar IExtractor habilitados"];
+  par [label="Parallel.ForEachAsync\n(MaxDegreeOfParallelism)", fillcolor="#E1D5E7"];
+  c [label="CsvExtractor\nlee + valida filas"];
+  d [label="DatabaseExtractor\nSqlDataReader streaming"];
+  a [label="ApiExtractor\nHTTP paginado + reintentos"];
+  w [label="JsonLinesStagingWriter\n.tmp -> .jsonl"];
+  err [label="Fallo en una fuente:\nLogError + SourceResult(Success=false)\n(las demás continúan)", fillcolor="#F8CECC"];
+  sum [label="Resumen del ciclo:\nregistros, ms por fuente, fuentes OK"];
+  stg [label="Archivos staging listos\npara Transformación y Carga", shape=cylinder, fillcolor="#FFF2CC"];
+  start -> cfg -> tick;
+  tick -> scope [label="sí"]; tick -> tick [label="espera"];
+  scope -> filt -> par;
+  par -> c; par -> d; par -> a;
+  c -> w; d -> w; a -> w;
+  c -> err [style=dashed, color="#B85450"]; d -> err [style=dashed, color="#B85450"]; a -> err [style=dashed, color="#B85450"];
+  w -> sum; err -> sum; sum -> stg; sum -> tick [label="siguiente ciclo", style=dashed];
+}
